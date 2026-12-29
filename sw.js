@@ -8,6 +8,7 @@ const ASSETS = [
   "./data/plu.csv",
   "./data/parts.csv",
   "./data/oil.csv",
+  "./data/tires.csv",
   "./icons/ic_tile_filters.png",
   "./icons/ic_tile_parts.png",
   "./icons/ic_tile_tires.png",

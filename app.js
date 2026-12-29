@@ -33,7 +33,11 @@ const CATEGORIES = {
     tileTitle: "TIRES",
     screenTitle: "TIRES LOOKUP",
     file: "data/tires.csv",
-    enabled: false
+    enabled: true,
+    exclude999: false,
+    prefixHint: "Prefix (799)",
+    suffixHint: "Ending (310)",
+    partHint: "Example: MICHELIN, 11R22.5, DRIVE"
   }
 };
 
@@ -48,6 +52,10 @@ let activeCategory = "filters";
 let oilTypeFilter = "ALL";
 let oilWeightFilter = "";
 let oilBrandFilter = "";
+let tireSizeFilter = "";
+let tireBrandFilter = "";
+let tirePositionFilter = "";
+let tirePlyFilter = "";
 let toastTimer = null;
 
 const totalsPill = document.getElementById("totals-pill");
@@ -64,6 +72,11 @@ const toastEl = document.getElementById("toast");
 const oilFacets = document.getElementById("oil-facets");
 const oilWeightSelect = document.getElementById("oil-weight-select");
 const oilBrandSelect = document.getElementById("oil-brand-select");
+const tireFacets = document.getElementById("tire-facets");
+const tireSizeSelect = document.getElementById("tire-size-select");
+const tireBrandSelect = document.getElementById("tire-brand-select");
+const tirePositionSelect = document.getElementById("tire-position-select");
+const tirePlySelect = document.getElementById("tire-ply-select");
 
 function showToast(msg) {
   toastEl.textContent = msg;
@@ -96,7 +109,7 @@ function splitCsvLine(line) {
   return out;
 }
 
-function parseCsvText(text, exclude999, isOil) {
+function parseCsvText(text, exclude999, mode) {
   const rows = [];
   const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
   for (let i = 0; i < lines.length; i++) {
@@ -108,13 +121,29 @@ function parseCsvText(text, exclude999, isOil) {
     const desc = (cols[1] || "").trim();
     if (!code) continue;
     if (exclude999 && code.endsWith("-999")) continue;
-    if (isOil) {
+    if (mode === "oil") {
       rows.push({
         code,
         desc,
         oilType: (cols[2] || "OTHER").trim(),
         weight: (cols[3] || "UNSPECIFIED").trim(),
         brand: (cols[4] || "OTHER").trim()
+      });
+    } else if (mode === "tires") {
+      const brand = (cols[1] || "").trim();
+      const model = (cols[2] || "").trim();
+      const size = (cols[3] || "").trim();
+      const ply = (cols[4] || "").trim();
+      const position = (cols[5] || "").trim();
+      rows.push({
+        code,
+        desc: [brand, model, size, ply ? ply + "-ply" : "", position].filter(Boolean).join(" • "),
+        oilType: position,
+        weight: ply ? ply + "-ply" : "—",
+        brand,
+        size,
+        ply,
+        position
       });
     } else {
       rows.push({ code, desc, oilType: "", weight: "", brand: "" });
@@ -144,6 +173,22 @@ function populateOilFacets() {
   });
 }
 
+
+function populateTireFacets() {
+  const sizes = [...new Set(catalogs.tires.map(r => r.size).filter(Boolean))].sort();
+  const brands = [...new Set(catalogs.tires.map(r => r.brand).filter(Boolean))].sort();
+  const positions = [...new Set(catalogs.tires.map(r => r.position).filter(Boolean))].sort();
+
+  tireSizeSelect.innerHTML = '<option value="">All Sizes</option>';
+  sizes.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; tireSizeSelect.appendChild(o); });
+
+  tireBrandSelect.innerHTML = '<option value="">All Brands</option>';
+  brands.forEach(b => { const o = document.createElement("option"); o.value = b; o.textContent = b; tireBrandSelect.appendChild(o); });
+
+  tirePositionSelect.innerHTML = '<option value="">All Positions</option>';
+  positions.forEach(p => { const o = document.createElement("option"); o.value = p; o.textContent = p; tirePositionSelect.appendChild(o); });
+}
+
 async function loadCategory(key) {
   const cfg = CATEGORIES[key];
   if (!cfg || !cfg.enabled) return;
@@ -151,8 +196,9 @@ async function loadCategory(key) {
     const res = await fetch(cfg.file);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
-    catalogs[key] = parseCsvText(text, cfg.exclude999, key === "oil");
+    catalogs[key] = parseCsvText(text, cfg.exclude999, key);
     if (key === "oil") populateOilFacets();
+    if (key === "tires") populateTireFacets();
   } catch (err) {
     console.error("Failed to load", cfg.file, err);
     catalogs[key] = [];
@@ -176,6 +222,7 @@ function selectCategory(key) {
     btn.classList.toggle("selected", btn.dataset.category === key);
   });
   oilFacets.hidden = key !== "oil";
+  tireFacets.hidden = key !== "tires";
   searchTitle.textContent = cfg.screenTitle;
   searchSubtitle.textContent = "Searching " + catalogs[key].length.toLocaleString() + " offline items";
   prefixInput.placeholder = cfg.prefixHint;
@@ -197,6 +244,14 @@ function clearSearch() {
   oilBrandFilter = "";
   oilWeightSelect.value = "";
   oilBrandSelect.value = "";
+  tireSizeFilter = "";
+  tireBrandFilter = "";
+  tirePositionFilter = "";
+  tirePlyFilter = "";
+  tireSizeSelect.value = "";
+  tireBrandSelect.value = "";
+  tirePositionSelect.value = "";
+  tirePlySelect.value = "";
   document.querySelectorAll("#oil-type-chips .filter-chip").forEach(c => {
     c.classList.toggle("active", c.dataset.type === "ALL");
   });
@@ -211,12 +266,13 @@ function renderResults() {
   const b = suffixInput.value.trim();
   const c = partInput.value.trim().toLowerCase();
   const isOil = activeCategory === "oil";
-  const hasFacet = isOil && (oilTypeFilter !== "ALL" || oilWeightFilter || oilBrandFilter);
+  const isTires = activeCategory === "tires";
+  const hasFacet = (isOil && (oilTypeFilter !== "ALL" || oilWeightFilter || oilBrandFilter)) || (isTires && (tireSizeFilter || tireBrandFilter || tirePositionFilter || tirePlyFilter));
 
   resultsBody.innerHTML = "";
 
   if (!a && !b && !c && !hasFacet) {
-    resultsCount.textContent = isOil ? "Showing all oil items (use filters above to narrow)" : "Ready to search";
+    resultsCount.textContent = (isOil || isTires) ? "Showing all items (use filters above to narrow)" : "Ready to search";
     if (!isOil) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
@@ -247,6 +303,12 @@ function renderResults() {
       if (oilWeightFilter && row.weight !== oilWeightFilter) continue;
       if (oilBrandFilter && row.brand !== oilBrandFilter) continue;
     }
+    if (isTires) {
+      if (tireSizeFilter && row.size !== tireSizeFilter) continue;
+      if (tireBrandFilter && row.brand !== tireBrandFilter) continue;
+      if (tirePositionFilter && row.position !== tirePositionFilter) continue;
+      if (tirePlyFilter && row.ply !== tirePlyFilter) continue;
+    }
     total++;
     if (shown >= 100) continue;
     shown++;
@@ -262,15 +324,15 @@ function renderResults() {
 
     const tdWeight = document.createElement("td");
     tdWeight.className = "cell-weight";
-    tdWeight.textContent = isOil ? row.weight : "—";
+    tdWeight.textContent = (isOil || isTires) ? row.weight : "—";
 
     const tdCat = document.createElement("td");
     tdCat.className = "cell-cat";
-    tdCat.textContent = isOil ? row.oilType : cfg.tileTitle;
+    tdCat.textContent = isOil ? row.oilType : (isTires ? (row.position || "CASING") : cfg.tileTitle);
 
     const tdStatus = document.createElement("td");
     tdStatus.className = "cell-status";
-    tdStatus.textContent = isOil && row.brand !== "OTHER" ? row.brand : "OFFLINE";
+    tdStatus.textContent = (isOil && row.brand !== "OTHER") || (isTires && row.brand) ? row.brand : "OFFLINE";
 
     tr.appendChild(tdPlu);
     tr.appendChild(tdDesc);
@@ -312,6 +374,10 @@ document.querySelectorAll("#oil-type-chips .filter-chip").forEach(chip => {
 });
 oilWeightSelect.addEventListener("change", () => { oilWeightFilter = oilWeightSelect.value; renderResults(); });
 oilBrandSelect.addEventListener("change", () => { oilBrandFilter = oilBrandSelect.value; renderResults(); });
+tireSizeSelect.addEventListener("change", () => { tireSizeFilter = tireSizeSelect.value; renderResults(); });
+tireBrandSelect.addEventListener("change", () => { tireBrandFilter = tireBrandSelect.value; renderResults(); });
+tirePositionSelect.addEventListener("change", () => { tirePositionFilter = tirePositionSelect.value; renderResults(); });
+tirePlySelect.addEventListener("change", () => { tirePlyFilter = tirePlySelect.value; renderResults(); });
 clearBtn.addEventListener("click", clearSearch);
 prefixInput.addEventListener("input", () => { sanitizeDigits(prefixInput); renderResults(); });
 suffixInput.addEventListener("input", () => { sanitizeDigits(suffixInput); renderResults(); });
@@ -325,11 +391,11 @@ document.addEventListener("keydown", e => {
   }
 });
 
-Promise.all([loadCategory("filters"), loadCategory("parts"), loadCategory("oil")]).then(() => {
+Promise.all([loadCategory("filters"), loadCategory("parts"), loadCategory("oil"), loadCategory("tires")]).then(() => {
   totalsPill.textContent =
     catalogs.parts.length.toLocaleString() + " Parts • " +
     catalogs.filters.length.toLocaleString() + " Filters • " +
-    catalogs.oil.length.toLocaleString() + " Oil";
+    catalogs.oil.length.toLocaleString() + " Oil • " + catalogs.tires.length.toLocaleString() + " Tires";
   syncState.textContent = "Verified";
   selectCategory("filters");
 });

@@ -64,11 +64,11 @@
               </div>
             </button>
 
-            <button class="cat-tile disabled-tile" data-category="tires" type="button" aria-disabled="true">
-              <img src="icons/ic_tile_tires.png" alt="" class="cat-icon dimmed" />
+            <button class="cat-tile active-tile" data-category="tires" type="button">
+              <img src="icons/ic_tile_tires.png" alt="" class="cat-icon" />
               <div class="cat-info">
-                <span class="cat-title dimmed-text">TIRES</span>
-                <span class="cat-sub dimmed-sub">Coming soon</span>
+                <span class="cat-title">TIRES</span>
+                <span class="cat-sub" id="count-tires">Loading...</span>
               </div>
             </button>
 
@@ -163,6 +163,37 @@
                 <span>BRAND</span>
                 <select id="oil-brand-select">
                   <option value="">All Brands</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="tire-facets" class="oil-facets" hidden>
+            <div class="facet-selects">
+              <label class="facet-select-wrap">
+                <span>SIZE</span>
+                <select id="tire-size-select">
+                  <option value="">All Sizes</option>
+                </select>
+              </label>
+              <label class="facet-select-wrap">
+                <span>BRAND</span>
+                <select id="tire-brand-select">
+                  <option value="">All Brands</option>
+                </select>
+              </label>
+              <label class="facet-select-wrap">
+                <span>POSITION</span>
+                <select id="tire-position-select">
+                  <option value="">All Positions</option>
+                </select>
+              </label>
+              <label class="facet-select-wrap">
+                <span>PLY RATING</span>
+                <select id="tire-ply-select">
+                  <option value="">All Plies</option>
+                  <option value="14">14</option>
+                  <option value="16">16</option>
+                  <option value="18">18</option>
                 </select>
               </label>
             </div>
