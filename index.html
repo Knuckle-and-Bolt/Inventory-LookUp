@@ -14,91 +14,161 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- 2x2 Hub View -->
-    <main id="hub-view" class="view active">
-      <header class="hub-header">
-        <h1 class="app-title">Inventory PLU LookUp</h1>
-        <p class="app-subtitle">Select a category to search offline</p>
-      </header>
-
-      <section class="tile-grid" aria-label="Inventory Categories">
-        <button class="tile active-tile" data-category="filters" type="button">
-          <img src="icons/ic_tile_filters.png" alt="Filters" class="tile-icon" />
-          <span class="tile-title">FILTERS</span>
-          <span class="tile-sub" id="count-filters">Loading...</span>
-        </button>
-
-        <button class="tile active-tile" data-category="parts" type="button">
-          <img src="icons/ic_tile_parts.png" alt="Parts" class="tile-icon" />
-          <span class="tile-title">PARTS</span>
-          <span class="tile-sub" id="count-parts">Loading...</span>
-        </button>
-
-        <button class="tile disabled-tile" data-category="tires" type="button" aria-disabled="true">
-          <img src="icons/ic_tile_tires.png" alt="Tires" class="tile-icon dimmed" />
-          <span class="tile-title dimmed-text">TIRES</span>
-          <span class="tile-sub dimmed-sub">Coming soon</span>
-        </button>
-
-        <button class="tile disabled-tile" data-category="oil" type="button" aria-disabled="true">
-          <img src="icons/ic_tile_oil.png" alt="Oil" class="tile-icon dimmed" />
-          <span class="tile-title dimmed-text">OIL</span>
-          <span class="tile-sub dimmed-sub">Coming soon</span>
-        </button>
-      </section>
-    </main>
-
-    <!-- Category Search View -->
-    <main id="search-view" class="view">
-      <header class="search-header">
-        <div class="search-header-row">
-          <button id="back-btn" class="back-btn" type="button">&larr; Categories</button>
-          <h2 id="search-title" class="search-title">Filters Lookup</h2>
+    <!-- Top Dashboard Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">
+          <img src="icons/ic_tile_filters.png" alt="Inventory PLU LookUp" class="brand-icon" />
         </div>
-        <p id="search-subtitle" class="app-subtitle">0 offline items ready</p>
-      </header>
+        <div class="brand-text">
+          <h1 class="app-title">Inventory PLU LookUp</h1>
+          <div class="app-meta">
+            <span class="meta-text">Offline Shop Inventory System</span>
+            <span class="meta-sep">|</span>
+            <span class="meta-connected">Connected</span>
+            <span class="totals-pill" id="totals-pill">Loading catalog...</span>
+          </div>
+        </div>
+      </div>
 
-      <section class="search-panel">
-        <label class="section-label" for="prefix-input">Search by PLU</label>
-        <div class="plu-row">
-          <input
-            id="prefix-input"
-            type="tel"
-            inputmode="numeric"
-            maxlength="3"
-            placeholder="Prefix (503)"
-            autocomplete="off"
-          />
-          <span class="plu-dash">&ndash;</span>
-          <input
-            id="suffix-input"
-            type="tel"
-            inputmode="numeric"
-            maxlength="3"
-            placeholder="Ending (200)"
-            autocomplete="off"
-          />
+      <div class="topbar-status">
+        <span class="version-label">Web Dashboard</span>
+        <span class="meta-sep">|</span>
+        <span class="offline-indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          Offline Ready
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Dashboard Layout -->
+    <div class="dashboard-grid">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-heading">CATEGORIES</div>
+          <nav class="category-list" aria-label="Inventory Categories">
+            <button class="cat-tile active-tile selected" data-category="filters" type="button">
+              <img src="icons/ic_tile_filters.png" alt="" class="cat-icon" />
+              <div class="cat-info">
+                <span class="cat-title">FILTERS</span>
+                <span class="cat-sub" id="count-filters">Loading...</span>
+              </div>
+            </button>
+
+            <button class="cat-tile active-tile" data-category="parts" type="button">
+              <img src="icons/ic_tile_parts.png" alt="" class="cat-icon" />
+              <div class="cat-info">
+                <span class="cat-title">PARTS</span>
+                <span class="cat-sub" id="count-parts">Loading...</span>
+              </div>
+            </button>
+
+            <button class="cat-tile disabled-tile" data-category="tires" type="button" aria-disabled="true">
+              <img src="icons/ic_tile_tires.png" alt="" class="cat-icon dimmed" />
+              <div class="cat-info">
+                <span class="cat-title dimmed-text">TIRES</span>
+                <span class="cat-sub dimmed-sub">Coming soon</span>
+              </div>
+            </button>
+
+            <button class="cat-tile disabled-tile" data-category="oil" type="button" aria-disabled="true">
+              <img src="icons/ic_tile_oil.png" alt="" class="cat-icon dimmed" />
+              <div class="cat-info">
+                <span class="cat-title dimmed-text">OIL</span>
+                <span class="cat-sub dimmed-sub">Coming soon</span>
+              </div>
+            </button>
+          </nav>
         </div>
 
-        <label class="or-label" for="part-input">OR SEARCH BY PART NUMBER / DESCRIPTION</label>
-        <input
-          id="part-input"
-          type="search"
-          placeholder="Example: FS20139 or fuel filter"
-          autocomplete="off"
-          autocapitalize="sentences"
-        />
+        <div class="sidebar-card status-card">
+          <div class="sidebar-heading">OFFLINE STATUS</div>
+          <p class="status-line">Local Storage Sync: <span id="sync-state">Ready</span></p>
+          <p class="status-line muted" id="dataset-label">Dataset: plu.csv &amp; parts.csv</p>
+          <div class="shortcut-hint">F1 &ndash; Clear Search</div>
+        </div>
+      </aside>
 
-        <p class="hint-text">Enter any one field to see matching items.</p>
+      <!-- Right Main Content -->
+      <main class="main-content">
+        <!-- Search Card -->
+        <section class="panel search-panel">
+          <div class="panel-header">
+            <h2 id="search-title" class="panel-title">FILTERS LOOKUP</h2>
+            <p id="search-subtitle" class="panel-subtitle">Loading offline items...</p>
+          </div>
 
-        <button id="clear-btn" class="clear-btn" type="button">CLEAR SEARCH</button>
-      </section>
+          <div class="search-controls">
+            <div class="control-group plu-group">
+              <label class="field-label" for="prefix-input">Search by PLU</label>
+              <div class="plu-row">
+                <input
+                  id="prefix-input"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="3"
+                  placeholder="Prefix (503)"
+                  autocomplete="off"
+                />
+                <span class="plu-dash">&ndash;</span>
+                <input
+                  id="suffix-input"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="3"
+                  placeholder="Ending (200)"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
 
-      <section class="results-section">
-        <div id="results-count" class="results-count">Ready to search</div>
-        <div id="results-list" class="results-list"></div>
-      </section>
-    </main>
+            <div class="control-divider" aria-hidden="true"></div>
+
+            <div class="control-group desc-group">
+              <label class="field-label" for="part-input">Search by Description / Part #</label>
+              <input
+                id="part-input"
+                type="search"
+                placeholder="Example: FS20139 or fuel filter"
+                autocomplete="off"
+                autocapitalize="sentences"
+              />
+            </div>
+
+            <div class="control-group action-group">
+              <span class="field-label spacer" aria-hidden="true">&nbsp;</span>
+              <button id="clear-btn" class="clear-btn" type="button">CLEAR SEARCH</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Table Card -->
+        <section class="panel results-panel">
+          <div class="results-header">
+            <div id="results-count" class="results-count">Ready to search</div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="results-table" aria-label="Search Results">
+              <thead>
+                <tr>
+                  <th class="col-plu">PLU</th>
+                  <th class="col-desc">DESCRIPTION</th>
+                  <th class="col-cat">CATEGORY</th>
+                  <th class="col-status">STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="results-body">
+                <tr>
+                  <td colspan="4" class="empty-cell">Enter a PLU prefix, ending, or description above.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

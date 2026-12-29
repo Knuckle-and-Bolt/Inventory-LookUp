@@ -1,7 +1,7 @@
 const CATEGORIES = {
   filters: {
     tileTitle: "FILTERS",
-    screenTitle: "Filters Lookup",
+    screenTitle: "FILTERS LOOKUP",
     file: "data/plu.csv",
     enabled: true,
     exclude999: true,
@@ -11,23 +11,23 @@ const CATEGORIES = {
   },
   parts: {
     tileTitle: "PARTS",
-    screenTitle: "Parts Lookup",
+    screenTitle: "PARTS LOOKUP",
     file: "data/parts.csv",
     enabled: true,
     exclude999: false,
     prefixHint: "Prefix (058)",
     suffixHint: "Ending (15)",
-    partHint: "Example: TRAVEL KIT or ABS"
+    partHint: "Example: TRAVEL KIT, ABS, VALVE"
   },
   tires: {
     tileTitle: "TIRES",
-    screenTitle: "Tires Lookup",
+    screenTitle: "TIRES LOOKUP",
     file: "data/tires.csv",
     enabled: false
   },
   oil: {
     tileTitle: "OIL",
-    screenTitle: "Oil Lookup",
+    screenTitle: "OIL LOOKUP",
     file: "data/oil.csv",
     enabled: false
   }
@@ -40,12 +40,11 @@ const catalogs = {
   oil: []
 };
 
-let activeCategory = null;
+let activeCategory = "filters";
 let toastTimer = null;
 
-const hubView = document.getElementById("hub-view");
-const searchView = document.getElementById("search-view");
-const backBtn = document.getElementById("back-btn");
+const totalsPill = document.getElementById("totals-pill");
+const syncState = document.getElementById("sync-state");
 const searchTitle = document.getElementById("search-title");
 const searchSubtitle = document.getElementById("search-subtitle");
 const prefixInput = document.getElementById("prefix-input");
@@ -53,7 +52,7 @@ const suffixInput = document.getElementById("suffix-input");
 const partInput = document.getElementById("part-input");
 const clearBtn = document.getElementById("clear-btn");
 const resultsCount = document.getElementById("results-count");
-const resultsList = document.getElementById("results-list");
+const resultsBody = document.getElementById("results-body");
 const toastEl = document.getElementById("toast");
 
 function showToast(msg) {
@@ -105,36 +104,28 @@ async function loadCategory(key) {
   const countEl = document.getElementById("count-" + key);
   if (countEl) {
     countEl.textContent = catalogs[key].length > 0
-      ? catalogs[key].length + " items"
+      ? catalogs[key].length.toLocaleString() + " items loaded"
       : "No data loaded";
   }
 }
 
-function showHub() {
-  activeCategory = null;
-  searchView.classList.remove("active");
-  hubView.classList.add("active");
-  window.scrollTo(0, 0);
-}
-
-function showSearch(key) {
+function selectCategory(key) {
   const cfg = CATEGORIES[key];
   if (!cfg || !cfg.enabled) {
     showToast((cfg ? cfg.tileTitle : "Category") + " catalog coming soon");
     return;
   }
   activeCategory = key;
+
+  document.querySelectorAll(".cat-tile").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.category === key);
+  });
+
   searchTitle.textContent = cfg.screenTitle;
-  searchSubtitle.textContent = catalogs[key].length + " offline items ready";
+  searchSubtitle.textContent = "Searching " + catalogs[key].length.toLocaleString() + " offline items";
   prefixInput.placeholder = cfg.prefixHint;
   suffixInput.placeholder = cfg.suffixHint;
   partInput.placeholder = cfg.partHint;
-  prefixInput.value = "";
-  suffixInput.value = "";
-  partInput.value = "";
-  hubView.classList.remove("active");
-  searchView.classList.add("active");
-  window.scrollTo(0, 0);
   renderResults();
 }
 
@@ -142,21 +133,32 @@ function sanitizeDigits(el) {
   el.value = el.value.replace(/\D/g, "").slice(0, 3);
 }
 
+function clearSearch() {
+  prefixInput.value = "";
+  suffixInput.value = "";
+  partInput.value = "";
+  renderResults();
+  prefixInput.focus();
+}
+
 function renderResults() {
-  if (!activeCategory) return;
   const items = catalogs[activeCategory] || [];
+  const cfg = CATEGORIES[activeCategory];
   const a = prefixInput.value.trim();
   const b = suffixInput.value.trim();
   const c = partInput.value.trim().toLowerCase();
 
-  resultsList.innerHTML = "";
+  resultsBody.innerHTML = "";
 
   if (!a && !b && !c) {
     resultsCount.textContent = "Ready to search";
-    const msg = document.createElement("div");
-    msg.className = "empty-msg";
-    msg.textContent = "Enter a PLU prefix, ending, or description above.";
-    resultsList.appendChild(msg);
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "empty-cell";
+    td.textContent = "Enter a PLU prefix, ending, or description above.";
+    tr.appendChild(td);
+    resultsBody.appendChild(tr);
     return;
   }
 
@@ -175,51 +177,56 @@ function renderResults() {
     if (shown >= 100) continue;
     shown++;
 
-    const card = document.createElement("div");
-    card.className = "result-card";
+    const tr = document.createElement("tr");
 
-    const codeEl = document.createElement("div");
-    codeEl.className = "result-code";
-    codeEl.textContent = code;
+    const tdPlu = document.createElement("td");
+    tdPlu.className = "cell-plu";
+    tdPlu.textContent = code;
 
-    const descEl = document.createElement("div");
-    descEl.className = "result-desc";
-    descEl.textContent = desc;
+    const tdDesc = document.createElement("td");
+    tdDesc.textContent = desc;
 
-    card.appendChild(codeEl);
-    card.appendChild(descEl);
-    frag.appendChild(card);
+    const tdCat = document.createElement("td");
+    tdCat.className = "cell-cat";
+    tdCat.textContent = cfg.tileTitle;
+
+    const tdStatus = document.createElement("td");
+    tdStatus.className = "cell-status";
+    tdStatus.textContent = "OFFLINE";
+
+    tr.appendChild(tdPlu);
+    tr.appendChild(tdDesc);
+    tr.appendChild(tdCat);
+    tr.appendChild(tdStatus);
+    frag.appendChild(tr);
   }
 
-  resultsList.appendChild(frag);
+  resultsBody.appendChild(frag);
   resultsCount.textContent =
-    total +
+    (total > 100 ? "100 of " : "") +
+    total.toLocaleString() +
     " matching " +
     (total === 1 ? "item" : "items") +
-    (total > 100 ? " (showing first 100)" : "");
+    " found";
 
   if (total === 0) {
-    const msg = document.createElement("div");
-    msg.className = "empty-msg";
-    msg.textContent = "No matches. Try fewer digits or another search term.";
-    resultsList.appendChild(msg);
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "empty-cell";
+    td.textContent = "No matches. Try fewer digits or another search term.";
+    tr.appendChild(td);
+    resultsBody.appendChild(tr);
   }
 }
 
-document.querySelectorAll(".tile").forEach(btn => {
+document.querySelectorAll(".cat-tile").forEach(btn => {
   btn.addEventListener("click", () => {
-    showSearch(btn.dataset.category);
+    selectCategory(btn.dataset.category);
   });
 });
 
-backBtn.addEventListener("click", showHub);
-
-clearBtn.addEventListener("click", () => {
-  prefixInput.value = "";
-  suffixInput.value = "";
-  partInput.value = "";
-  renderResults();
-});
+clearBtn.addEventListener("click", clearSearch);
 
 prefixInput.addEventListener("input", () => {
   sanitizeDigits(prefixInput);
@@ -233,7 +240,22 @@ suffixInput.addEventListener("input", () => {
 
 partInput.addEventListener("input", renderResults);
 
-Promise.all([loadCategory("filters"), loadCategory("parts")]);
+document.addEventListener("keydown", e => {
+  if (e.key === "F1") {
+    e.preventDefault();
+    clearSearch();
+    showToast("Search cleared");
+  }
+});
+
+Promise.all([loadCategory("filters"), loadCategory("parts")]).then(() => {
+  const fCount = catalogs.filters.length;
+  const pCount = catalogs.parts.length;
+  totalsPill.textContent =
+    pCount.toLocaleString() + " Parts • " + fCount.toLocaleString() + " Filters";
+  syncState.textContent = "Verified";
+  selectCategory("filters");
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});

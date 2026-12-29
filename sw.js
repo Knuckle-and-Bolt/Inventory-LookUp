@@ -1,4 +1,4 @@
-const CACHE_NAME = "plu-lookup-v2";
+const CACHE_NAME = "plu-lookup-v3";
 const ASSETS = [
   "./",
   "./index.html",
