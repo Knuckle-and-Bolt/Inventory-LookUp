@@ -193,7 +193,7 @@ async function loadCategory(key) {
   const cfg = CATEGORIES[key];
   if (!cfg || !cfg.enabled) return;
   try {
-    const res = await fetch(cfg.file);
+    const res = await fetch(cfg.file, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
     catalogs[key] = parseCsvText(text, cfg.exclude999, key);
@@ -401,5 +401,5 @@ Promise.all([loadCategory("filters"), loadCategory("parts"), loadCategory("oil")
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => reg.update()).catch(() => {});
 }

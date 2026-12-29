@@ -1,4 +1,4 @@
-const CACHE_NAME = "plu-lookup-v6";
+const CACHE_NAME = "plu-lookup-v9";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,8 +31,23 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+// Network-First: Always try to fetch fresh data from the server (bypassing HTTP cache).
+// Only fall back to saved site cache if there is no internet / the request fails.
 self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    fetch(event.request, { cache: "no-store" })
+      .then(response => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
