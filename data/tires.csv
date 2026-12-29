@@ -126,11 +126,11 @@ PLU,Brand,Model,Size,Ply Rating,Tread Pattern
 790-656,Goodyear,Endurance LHS,11R24.5,16,Steer
 790-657,Goodyear,Endurance LHS,295/75R22.5,16,Steer
 790-658,Goodyear,Endurance LHS,285/75R24.5,14,Steer
-790-662,Goodyear,Fuel Max RSA,295/75R22.5,14,Steer
-790-670,Goodyear,Endurance RSA,11R22.5,14,Steer
-790-671,Goodyear,Endurance RSA,11R22.5,14,Steer
-790-672,Goodyear,Endurance RSA,295/75R22.5,14,Steer
-790-674,Goodyear,Endurance RSA,255/70R22.5,14,Steer
+790-662,Goodyear,Fuel Max RSA,295/75R22.5,14,All Poisition
+790-670,Goodyear,Endurance RSA,11R22.5,14,All Poisition
+790-671,Goodyear,Endurance RSA,11R22.5,14,All Poisition
+790-672,Goodyear,Endurance RSA,295/75R22.5,14,All Poisition
+790-674,Goodyear,Endurance RSA,255/70R22.5,14,All Poisition
 790-680,Goodyear,Endurance RST,11R22.5,14,Trailer
 790-682,Goodyear,Endurance RST,295/75R22,14,Trailer
 791-308,Bridgestone,R238,245/76R17.5,18,All Position
@@ -157,7 +157,7 @@ PLU,Brand,Model,Size,Ply Rating,Tread Pattern
 791-428,Bridgestone,R238,215/75R17.5,14,All Position
 791-429,Bridgestone,R238,265/70R19.5,14,All Position
 791-430,Bridgestone,R238,225/70R19.5,14,All Position
-791-437,Bridgestone,R196A,295/75R22.5,14,All Position
+791-437,Bridgestone,R196A,295/75R22.5,14,Trailer
 791-480,Bridgestone,M864,385/65R22.5,14,All Position
 791-490,Bridgestone,R213,11R22.5,14,Steer
 791-491,Bridgestone,R213,11R24.5,14,Steer
