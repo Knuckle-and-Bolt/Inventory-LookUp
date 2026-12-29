@@ -72,11 +72,11 @@
               </div>
             </button>
 
-            <button class="cat-tile disabled-tile" data-category="oil" type="button" aria-disabled="true">
-              <img src="icons/ic_tile_oil.png" alt="" class="cat-icon dimmed" />
+            <button class="cat-tile active-tile" data-category="oil" type="button">
+              <img src="icons/ic_tile_oil.png" alt="" class="cat-icon" />
               <div class="cat-info">
-                <span class="cat-title dimmed-text">OIL</span>
-                <span class="cat-sub dimmed-sub">Coming soon</span>
+                <span class="cat-title">OIL</span>
+                <span class="cat-sub" id="count-oil">Loading...</span>
               </div>
             </button>
           </nav>
@@ -141,6 +141,32 @@
               <button id="clear-btn" class="clear-btn" type="button">CLEAR SEARCH</button>
             </div>
           </div>
+          <div id="oil-facets" class="oil-facets" hidden>
+            <div class="facet-row">
+              <span class="facet-label">OIL TYPE</span>
+              <div class="chip-group" id="oil-type-chips">
+                <button type="button" class="filter-chip active" data-type="ALL">ALL</button>
+                <button type="button" class="filter-chip" data-type="ENGINE">ENGINE OIL</button>
+                <button type="button" class="filter-chip" data-type="TRANS">TRANS OIL</button>
+                <button type="button" class="filter-chip" data-type="GEAR">GEAR OIL</button>
+                <button type="button" class="filter-chip" data-type="OTHER">OTHER</button>
+              </div>
+            </div>
+            <div class="facet-selects">
+              <label class="facet-select-wrap">
+                <span>OIL WEIGHT</span>
+                <select id="oil-weight-select">
+                  <option value="">All Weights</option>
+                </select>
+              </label>
+              <label class="facet-select-wrap">
+                <span>BRAND</span>
+                <select id="oil-brand-select">
+                  <option value="">All Brands</option>
+                </select>
+              </label>
+            </div>
+          </div>
         </section>
 
         <!-- Results Table Card -->
@@ -155,13 +181,14 @@
                 <tr>
                   <th class="col-plu">PLU</th>
                   <th class="col-desc">DESCRIPTION</th>
+                  <th class="col-weight">WEIGHT</th>
                   <th class="col-cat">CATEGORY</th>
                   <th class="col-status">STATUS</th>
                 </tr>
               </thead>
               <tbody id="results-body">
                 <tr>
-                  <td colspan="4" class="empty-cell">Enter a PLU prefix, ending, or description above.</td>
+                  <td colspan="5" class="empty-cell">Enter a PLU prefix, ending, or description above.</td>
                 </tr>
               </tbody>
             </table>
