@@ -1,0 +1,15 @@
+{
+  "name": "Inventory PLU LookUp",
+  "short_name": "PLU LookUp",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0E1117",
+  "theme_color": "#0E1117",
+  "icons": [
+    {
+      "src": "icons/ic_tile_filters.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

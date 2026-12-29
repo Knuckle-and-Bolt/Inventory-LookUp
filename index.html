@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PLU LookUp" />
+  <title>Inventory PLU LookUp</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/ic_tile_filters.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 2x2 Hub View -->
+    <main id="hub-view" class="view active">
+      <header class="hub-header">
+        <h1 class="app-title">Inventory PLU LookUp</h1>
+        <p class="app-subtitle">Select a category to search offline</p>
+      </header>
+
+      <section class="tile-grid" aria-label="Inventory Categories">
+        <button class="tile active-tile" data-category="filters" type="button">
+          <img src="icons/ic_tile_filters.png" alt="Filters" class="tile-icon" />
+          <span class="tile-title">FILTERS</span>
+          <span class="tile-sub" id="count-filters">Loading...</span>
+        </button>
+
+        <button class="tile active-tile" data-category="parts" type="button">
+          <img src="icons/ic_tile_parts.png" alt="Parts" class="tile-icon" />
+          <span class="tile-title">PARTS</span>
+          <span class="tile-sub" id="count-parts">Loading...</span>
+        </button>
+
+        <button class="tile disabled-tile" data-category="tires" type="button" aria-disabled="true">
+          <img src="icons/ic_tile_tires.png" alt="Tires" class="tile-icon dimmed" />
+          <span class="tile-title dimmed-text">TIRES</span>
+          <span class="tile-sub dimmed-sub">Coming soon</span>
+        </button>
+
+        <button class="tile disabled-tile" data-category="oil" type="button" aria-disabled="true">
+          <img src="icons/ic_tile_oil.png" alt="Oil" class="tile-icon dimmed" />
+          <span class="tile-title dimmed-text">OIL</span>
+          <span class="tile-sub dimmed-sub">Coming soon</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Category Search View -->
+    <main id="search-view" class="view">
+      <header class="search-header">
+        <div class="search-header-row">
+          <button id="back-btn" class="back-btn" type="button">&larr; Categories</button>
+          <h2 id="search-title" class="search-title">Filters Lookup</h2>
+        </div>
+        <p id="search-subtitle" class="app-subtitle">0 offline items ready</p>
+      </header>
+
+      <section class="search-panel">
+        <label class="section-label" for="prefix-input">Search by PLU</label>
+        <div class="plu-row">
+          <input
+            id="prefix-input"
+            type="tel"
+            inputmode="numeric"
+            maxlength="3"
+            placeholder="Prefix (503)"
+            autocomplete="off"
+          />
+          <span class="plu-dash">&ndash;</span>
+          <input
+            id="suffix-input"
+            type="tel"
+            inputmode="numeric"
+            maxlength="3"
+            placeholder="Ending (200)"
+            autocomplete="off"
+          />
+        </div>
+
+        <label class="or-label" for="part-input">OR SEARCH BY PART NUMBER / DESCRIPTION</label>
+        <input
+          id="part-input"
+          type="search"
+          placeholder="Example: FS20139 or fuel filter"
+          autocomplete="off"
+          autocapitalize="sentences"
+        />
+
+        <p class="hint-text">Enter any one field to see matching items.</p>
+
+        <button id="clear-btn" class="clear-btn" type="button">CLEAR SEARCH</button>
+      </section>
+
+      <section class="results-section">
+        <div id="results-count" class="results-count">Ready to search</div>
+        <div id="results-list" class="results-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
