@@ -27,9 +27,9 @@ html, body {
 }
 
 .app-shell {
-  max-width: 680px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
 }
 
 .view {
@@ -300,4 +300,34 @@ input:focus {
 
 .toast.show {
   opacity: 1;
+}
+
+@media (min-width: 820px) {
+  .tile-grid {
+    gap: 20px;
+  }
+
+  .tile {
+    min-height: 210px;
+    padding: 24px 20px;
+  }
+
+  .tile-icon {
+    width: 88px;
+    height: 88px;
+  }
+
+  .tile-title {
+    font-size: 20px;
+  }
+
+  .results-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .empty-msg {
+    grid-column: 1 / -1;
+  }
 }
